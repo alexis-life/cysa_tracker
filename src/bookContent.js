@@ -1425,55 +1425,47 @@ export const PLAN_READINGS = {
     "readings": [],
     "note": "Friendsgiving. Day off."
   },
-  "2026-11-29": {
-    "minutes": 90,
+  "2026-11-30": {
+    "minutes": 210,
+    "readings": [],
+    "note": "Dion Practice Exam 1 on Udemy, Exam mode, timed. Flag PBQs and return at the end. Afterwards, note the score and list misses by domain and topic. No readings."
+  },
+  "2026-12-01": {
+    "minutes": 120,
     "readings": [
       { "chapter": "2", "section": "1.1", "pages": "38–52" },
-      { "chapter": "3", "section": "1.2", "pages": "78–103" }
-    ],
-    "note": "After reviewing Practice Exam 1 misses."
-  },
-  "2026-11-30": {
-    "minutes": 90,
-    "readings": [
-      { "chapter": "3", "section": "1.3", "pages": "104–125" },
+      { "chapter": "3", "section": "1.2–1.3", "pages": "78–125" },
       { "chapter": "4", "section": "1.4", "pages": "136–151" },
       { "chapter": "1", "section": "1.5", "pages": "27–31" }
     ],
-    "note": ""
-  },
-  "2026-12-01": {
-    "minutes": 0,
-    "readings": [],
-    "note": "Dion Practice Exam 2, Exam mode, timed. No new chapter reading."
+    "note": "Reference only for topics missed twice or more. Review Exam 1 misses by topic (about 60 min). Domain 1 focus. PBQ practice: log analysis (firewall, web, auth logs). 20–30 questions plus flashcards (ports, acronyms)."
   },
   "2026-12-02": {
-    "minutes": 90,
+    "minutes": 120,
     "readings": [
-      { "chapter": "6", "section": "2.1 and 2.2", "pages": "221–237" },
-      { "chapter": "7", "section": "2.3", "pages": "247–259" }
+      { "chapter": "6", "section": "2.1–2.2", "pages": "221–237" },
+      { "chapter": "7", "section": "2.3–2.4", "pages": "247–283" },
+      { "chapter": "8", "section": "2.5", "pages": "300–304 and 321–332" }
     ],
-    "note": "After reviewing Practice Exam 2 misses."
+    "note": "Reference only for repeat misses. Domain 2 focus. PBQ practice: scan output (Nmap, vulnerability scanner reports) and CVSS vector scoring. 20–30 questions plus 5–10 Domain 3/4 questions, flashcards (IR steps, acronyms)."
   },
   "2026-12-03": {
-    "minutes": 90,
-    "readings": [
-      { "chapter": "7", "section": "2.4", "pages": "260–283" },
-      { "chapter": "8", "section": "2.5", "pages": "300–304 and 321–332" },
-      { "chapter": "12", "section": "4.1 and 4.2", "pages": "424–438" }
-    ],
-    "note": "Then Ch 12 review questions."
+    "minutes": 240,
+    "readings": [],
+    "note": "Dion Practice Exam 2, Exam mode, timed. Flag PBQs. Then 30 min on misses in the weakest domain. If both practice scores are well under the 750 pass mark, reschedule tonight (Pearson needs at least 24 hours' notice)."
   },
   "2026-12-04": {
-    "minutes": 30,
+    "minutes": 45,
     "readings": [
-      { "chapter": "—", "section": "Light skim.", "pages": "—" }
+      { "chapter": "11", "section": "Domain 3/4 reference if needed", "pages": "398–412" },
+      { "chapter": "13", "section": "Domain 3/4 reference if needed", "pages": "462–471" },
+      { "chapter": "12", "section": "Domain 3/4 reference if needed", "pages": "424–438" }
     ],
-    "note": "Run the OnVUE system test, then rest early."
+    "note": "Reference only for repeat-miss topics. Light day: flashcards, skim Exam 2 misses in the weakest domain. Run the OnVUE system test, have ID ready, clear the desk, early night."
   },
   "2026-12-05": {
     "minutes": 0,
     "readings": [],
-    "note": "Exam day, 12:30 PM PT. Check-in opens at 12:00 PM PT."
+    "note": "Exam at 12:30 PM PT on OnVUE. Check-in from 12:00. Flag PBQs and come back to them at the end."
   }
 };

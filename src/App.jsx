@@ -511,15 +511,17 @@ function isSameCalendarDay(now, iso) {
   return pacificDateISO(now) === iso;
 }
 
-// Revised plan from Nov 25 through the Dec 5 exam. Nov 24 and earlier stay
-// on the earlier card, not in STUDY_PLAN. New phases use week ids 21–25.
-// Saved checks 1–20 on cysa-tracker-plan-v4 keep their old meaning and are
-// not applied to this schedule. "Today" is a Pacific calendar date.
+// Cram from Nov 30 through the Dec 5 exam. Nov 29 is not a study day.
+// Phases that used to cover Nov 29 onward (ids 23–25) are replaced by ids
+// 26–29. Saved checks 1–25 on cysa-tracker-plan-v4 keep their old meaning.
+// "Today" is a Pacific calendar date. EXAM_DATE stays 2026-12-05.
 const EXAM_DATE = "2026-12-05"; // booked: Saturday Dec 5, 2026, 12:30 PM PT, online Pearson OnVUE, 210 minutes. Check-in opens 12:00 PM PT (America/Los_Angeles; PST).
 const EXAM_CHECKIN_LABEL = "12:00 PM PT";
 const EXAM_START_LABEL = "12:30 PM PT";
 const EXAM_FORMAT_LABEL = "Pearson OnVUE · 210 minutes";
 const PLAN_METHOD = "Read the objective's Notion page or notes first, use the linked videos only for fuzzy spots, then do about 10 practice questions and log it. Weekdays about 45–60 min, weekends about 60–90 min. Practice exams are Dion's CS0-003 Practice Exams on Udemy, Exam mode, timed, 90 questions each — not the Complete Course, which moved to CS0-004.";
+const PLAN_DAILY_HABIT = "Dec 1–4: 20–30 practice questions logged on the site (mostly Domains 1 and 2), plus 15 minutes of flashcards (ports, acronyms, incident response steps).";
+const PLAN_PBQ_TIP = "Flag performance-based questions, answer the multiple choice first, and come back to the PBQs at the end.";
 // Labels for checks saved under earlier schedules. Same storage key and
 // week numbers, so a check still means the phase it was saved against.
 const PREVIOUS_PLAN_CHECKS = [
@@ -543,6 +545,9 @@ const PREVIOUS_PLAN_CHECKS = [
   { week: 18, label: "Thanksgiving rest · Nov 26" },
   { week: 19, label: "Practice and review · Nov 27–Dec 3" },
   { week: 20, label: "Final prep and exam · Dec 4–5" },
+  { week: 23, label: "Practice Exam 1 and Domain 1 · Nov 27–30" },
+  { week: 24, label: "Practice Exam 2 and Domains 2/4 · Dec 1–3" },
+  { week: 25, label: "Final prep and exam · Dec 4–5" },
 ];
 const STUDY_PLAN = [
   {
@@ -570,45 +575,66 @@ const STUDY_PLAN = [
     ],
   },
   {
-    week: 23,
+    week: 26,
     name: "Phase 3",
     start: "2026-11-27",
-    end: "2026-11-30",
-    focus: "Practice Exam 1 and Domain 1 (33%)",
-    objectiveIds: ["1.1", "1.2", "1.3", "1.4", "1.5"],
-    review: "A timed exam, a day off, then Domain 1 essentials and the remainder.",
+    end: "2026-11-28",
+    focus: "Practice Exam 1 and Friendsgiving",
+    objectiveIds: [],
+    review: "A timed exam, then a day off.",
     days: [
       { date: "2026-11-27", task: "Dion Practice Exam 1 (Exam mode, timed, about 2.5–3.5 hrs)." },
       { date: "2026-11-28", task: "Friendsgiving. Day off." },
-      { date: "2026-11-29", task: "Review Practice Exam 1 misses, then Domain 1 essentials: Ch 2 pp. 38–52 (1.1) and Ch 3 pp. 78–103 (1.2)." },
-      { date: "2026-11-30", task: "Domain 1 remainder: Ch 3 pp. 104–125 (1.3), Ch 4 pp. 136–151 (1.4), Ch 1 pp. 27–31 (1.5)." },
     ],
   },
   {
-    week: 24,
+    week: 27,
     name: "Phase 4",
-    start: "2026-12-01",
-    end: "2026-12-03",
-    focus: "Practice Exam 2, Domain 2 (30%), and Domain 4",
-    objectiveIds: ["2.1", "2.2", "2.3", "2.4", "2.5", "4.1", "4.2"],
-    review: "Timed exam, then the core of Domain 2 and a skim of what is left plus Domain 4.",
+    start: "2026-11-30",
+    end: "2026-11-30",
+    focus: "Cram — Practice Exam 1 (210 min)",
+    objectiveIds: [],
+    review: "Flag the PBQs, finish the multiple choice, then come back to them. Write down the score and the misses.",
     days: [
-      { date: "2026-12-01", task: "Dion Practice Exam 2 (Exam mode, timed)." },
-      { date: "2026-12-02", task: "Review Practice Exam 2 misses, then Domain 2 core: Ch 6 pp. 221–237 (2.1, 2.2) and Ch 7 pp. 247–259 (2.3)." },
-      { date: "2026-12-03", task: "Skim Domain 2 remainder and Domain 4: Ch 7 pp. 260–283 (2.4), Ch 8 pp. 300–304 and 321–332 (2.5), Ch 12 pp. 424–438 (4.1, 4.2), then Ch 12 review questions." },
+      { date: "2026-11-30", task: "Dion Practice Exam 1 on Udemy, Exam mode, timed (210 min). Flag PBQs and return at the end. Afterwards, note the score and list misses by domain and topic. No readings." },
     ],
   },
   {
-    week: 25,
+    week: 28,
     name: "Phase 5",
+    start: "2026-12-01",
+    end: "2026-12-02",
+    focus: "Miss review, Domain 1, then Domain 2 (120 min each)",
+    objectiveIds: ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "2.4", "2.5"],
+    review: "Book pages are reference only for topics missed twice or more.",
+    days: [
+      { date: "2026-12-01", task: "Review Exam 1 misses by topic (about 60 min). Domain 1 focus. PBQ practice: log analysis (firewall, web, auth logs). 20–30 questions plus flashcards (ports, acronyms). 120 min." },
+      { date: "2026-12-02", task: "Domain 2 focus. PBQ practice: scan output (Nmap, vulnerability scanner reports) and CVSS vector scoring. 20–30 questions plus 5–10 Domain 3/4 questions, flashcards (IR steps, acronyms). 120 min." },
+    ],
+  },
+  {
+    week: 29,
+    name: "Phase 6",
+    start: "2026-12-03",
+    end: "2026-12-03",
+    focus: "Practice Exam 2 and a pass-mark check (240 min)",
+    objectiveIds: [],
+    review: "If both practice scores are well under 750, reschedule tonight. Pearson needs at least 24 hours' notice.",
+    days: [
+      { date: "2026-12-03", task: "Dion Practice Exam 2, Exam mode, timed. Flag PBQs. Then 30 min on misses in the weakest domain. 240 min." },
+    ],
+  },
+  {
+    week: 30,
+    name: "Phase 7",
     start: "2026-12-04",
     end: "2026-12-05",
-    focus: "Final prep and exam",
-    objectiveIds: [],
-    review: "Friday is a light skim and the system test. Saturday is the exam.",
+    focus: "Light day and exam",
+    objectiveIds: ["3.2", "3.3", "4.1", "4.2"],
+    review: "Friday is short. Saturday, flag the PBQs and come back to them at the end.",
     days: [
-      { date: "2026-12-04", task: "Light skim, run the OnVUE system test, and rest early." },
-      { date: "2026-12-05", task: "Exam — 12:30 PM PT. Check-in opens 12:00 PM PT." },
+      { date: "2026-12-04", task: "Light day (45 min). Flashcards, skim Exam 2 misses in the weakest domain. Run the OnVUE system test, have ID ready, clear the desk, early night." },
+      { date: "2026-12-05", task: "Exam at 12:30 PM PT on OnVUE. Check-in from 12:00. Flag PBQs and come back to them at the end." },
     ],
   },
 ];
@@ -670,10 +696,10 @@ async function saveWatchedVideos(watched) {
 }
 
 // Still cysa-tracker-plan-v4. completedWeeks is a list of week numbers.
-// 1–16 are earlier plans and 17–20 are the November 24 plan. The Nov 25
-// phases are 21–25, so those saved checks stay on the earlier card instead
-// of marking this schedule done. Question history and watched videos stay
-// on their existing keys. No Supabase rows are rewritten.
+// 1–25 belong to earlier schedules. The Nov 30 cram uses 26–30, so those
+// saved checks stay on the earlier card instead of marking this schedule
+// done. Question history and watched videos stay on their existing keys.
+// No Supabase rows are rewritten.
 const PLAN_STORAGE_KEY = "cysa-tracker-plan-v4";
 
 async function loadPlanProgress() {
@@ -1547,13 +1573,13 @@ Return ONLY valid JSON, no markdown:
             </div>
 
             <div style={{ fontSize: "8px", color: "#ff9ebb", marginTop: "-8px", marginBottom: "14px" }}>
-              A revised schedule from {new Date(STUDY_PLAN[0].start + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} through exam day {new Date(EXAM_DATE + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} — {EXAM_START_LABEL}, online, {EXAM_FORMAT_LABEL}. Check-in opens {EXAM_CHECKIN_LABEL} (America/Los_Angeles). Domain 3 wraps first, Thanksgiving and Friendsgiving are days off, and the practice exams sit between the remaining domains. A steady pace is enough. CS0-003 retires Dec 22, 2026, so there is still room for a retake if you want one.
+              A cram from Monday, November 30 through exam day {new Date(EXAM_DATE + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} — {EXAM_START_LABEL}, online, {EXAM_FORMAT_LABEL}. Check-in opens {EXAM_CHECKIN_LABEL} (America/Los_Angeles). Timed exams, then the misses, with a short day on Friday. CS0-003 retires Dec 22, 2026, so there is still room for a retake if you want one.
               {!isLoggedIn && " Sign in to save which phases you've completed."}
             </div>
 
             <div style={{ ...c.card, opacity: 0.85 }}>
               <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>Earlier — behind this restart</div>
-              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5", marginBottom: "6px" }}>These dates stay listed here so the phases below can start on November 25.</div>
+              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5", marginBottom: "6px" }}>These dates stay listed here. The cram below starts November 30.</div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", padding: "3px 0" }}>
                 <span style={{ fontSize: "10px", color: "#522e38" }}><strong style={{ color: "#b9375e" }}>Oct 23–28</strong> · Domain 1 (1.1–1.5), then the Domain 1 quiz</span>
                 <label style={{ display: "flex", alignItems: "center", gap: "5px", cursor: isLoggedIn ? "pointer" : "default", flexShrink: 0 }}>
@@ -1568,6 +1594,7 @@ Return ONLY valid JSON, no markdown:
               <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}><strong style={{ color: "#b9375e" }}>Nov 11–12</strong> · baseline and 1.1</div>
               <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}><strong style={{ color: "#b9375e" }}>Nov 13–23</strong> · baseline, Domains 1–2, and the start of Domains 3–4</div>
               <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}><strong style={{ color: "#b9375e" }}>Nov 24</strong> · 3.1 detection and analysis</div>
+              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}><strong style={{ color: "#b9375e" }}>Nov 29</strong> · not on this plan</div>
               {savedPreviousChecks.filter((p) => p.week !== 1).length > 0 && (
                 <div style={{ marginTop: "8px" }}>
                   {savedPreviousChecks.filter((p) => p.week !== 1).map((p) => (
@@ -1584,6 +1611,16 @@ Return ONLY valid JSON, no markdown:
             <div style={c.card}>
               <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>Method</div>
               <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}>{PLAN_METHOD}</div>
+            </div>
+
+            <div style={c.card}>
+              <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>Daily habit</div>
+              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}>{PLAN_DAILY_HABIT}</div>
+            </div>
+
+            <div style={c.card}>
+              <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>PBQ tip</div>
+              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}>{PLAN_PBQ_TIP}</div>
             </div>
 
             {STUDY_PLAN.map((w, i) => {
