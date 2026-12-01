@@ -1426,33 +1426,32 @@ export const PLAN_READINGS = {
     "note": "Friendsgiving. Day off."
   },
   "2026-11-30": {
-    "minutes": 210,
+    "minutes": 0,
     "readings": [],
-    "note": "Dion Practice Exam 1 on Udemy, Exam mode, timed. Flag PBQs and return at the end. Afterwards, note the score and list misses by domain and topic. No readings."
+    "note": "Rest / flex. No Practice Exam 1 today."
   },
   "2026-12-01": {
-    "minutes": 120,
+    "minutes": 210,
+    "readings": [],
+    "note": "Dion Practice Exam 1, timed, Exam mode. Flag the PBQs, do the multiple choice first, then return to the PBQs. Afterward, a 10-min jot of misses by domain and topic. No daily questions today. No readings."
+  },
+  "2026-12-02": {
+    "minutes": 150,
     "readings": [
       { "chapter": "2", "section": "1.1", "pages": "38–52" },
       { "chapter": "3", "section": "1.2–1.3", "pages": "78–125" },
       { "chapter": "4", "section": "1.4", "pages": "136–151" },
-      { "chapter": "1", "section": "1.5", "pages": "27–31" }
-    ],
-    "note": "Reference only for topics missed twice or more. Review Exam 1 misses by topic (about 60 min). Domain 1 focus. PBQ practice: log analysis (firewall, web, auth logs). 20–30 questions plus flashcards (ports, acronyms)."
-  },
-  "2026-12-02": {
-    "minutes": 120,
-    "readings": [
+      { "chapter": "1", "section": "1.5", "pages": "27–31" },
       { "chapter": "6", "section": "2.1–2.2", "pages": "221–237" },
       { "chapter": "7", "section": "2.3–2.4", "pages": "247–283" },
       { "chapter": "8", "section": "2.5", "pages": "300–304 and 321–332" }
     ],
-    "note": "Reference only for repeat misses. Domain 2 focus. PBQ practice: scan output (Nmap, vulnerability scanner reports) and CVSS vector scoring. 20–30 questions plus 5–10 Domain 3/4 questions, flashcards (IR steps, acronyms)."
+    "note": "Reference only for repeat misses. Review Exam 1 misses (60 min), then the weaker of Domain 1 or 2. PBQ practice is log analysis for Domain 1, or scan output (Nmap, scanner reports) and CVSS scoring for Domain 2. 20–30 logged questions (a few Domain 3/4) plus 15 min of flashcards."
   },
   "2026-12-03": {
     "minutes": 240,
     "readings": [],
-    "note": "Dion Practice Exam 2, Exam mode, timed. Flag PBQs. Then 30 min on misses in the weakest domain. If both practice scores are well under the 750 pass mark, reschedule tonight (Pearson needs at least 24 hours' notice)."
+    "note": "Dion Practice Exam 2, timed, then 30 min on the weakest domain. If both scores are well under 750, reschedule before 12:30 PM PT Friday, December 4 (Pearson needs 24 hours' notice)."
   },
   "2026-12-04": {
     "minutes": 45,
