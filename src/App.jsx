@@ -511,16 +511,16 @@ function isSameCalendarDay(now, iso) {
   return pacificDateISO(now) === iso;
 }
 
-// Cram from Nov 30 through the Dec 5 exam. Nov 29 is not a study day.
-// Phases that used to cover Nov 29 onward (ids 23–25) are replaced by ids
-// 26–29. Saved checks 1–25 on cysa-tracker-plan-v4 keep their old meaning.
-// "Today" is a Pacific calendar date. EXAM_DATE stays 2026-12-05.
+// Revised Dec 1. Practice Exam 1 moved from Nov 30 to Dec 1. Phases 27–29
+// are replaced by ids 31–34. Saved checks 1–30 on cysa-tracker-plan-v4 keep
+// their old meaning. "Today" is a Pacific calendar date. EXAM_DATE stays
+// 2026-12-05.
 const EXAM_DATE = "2026-12-05"; // booked: Saturday Dec 5, 2026, 12:30 PM PT, online Pearson OnVUE, 210 minutes. Check-in opens 12:00 PM PT (America/Los_Angeles; PST).
 const EXAM_CHECKIN_LABEL = "12:00 PM PT";
 const EXAM_START_LABEL = "12:30 PM PT";
 const EXAM_FORMAT_LABEL = "Pearson OnVUE · 210 minutes";
 const PLAN_METHOD = "Read the objective's Notion page or notes first, use the linked videos only for fuzzy spots, then do about 10 practice questions and log it. Weekdays about 45–60 min, weekends about 60–90 min. Practice exams are Dion's CS0-003 Practice Exams on Udemy, Exam mode, timed, 90 questions each — not the Complete Course, which moved to CS0-004.";
-const PLAN_DAILY_HABIT = "Dec 1–4: 20–30 practice questions logged on the site (mostly Domains 1 and 2), plus 15 minutes of flashcards (ports, acronyms, incident response steps).";
+const PLAN_DAILY_HABIT = "Dec 2–4: 20–30 practice questions logged on the site (mostly Domains 1 and 2), plus 15 minutes of flashcards (ports, acronyms, incident response steps). Dec 1 is the practice exam, so no daily questions that day.";
 const PLAN_PBQ_TIP = "Flag performance-based questions, answer the multiple choice first, and come back to the PBQs at the end.";
 // Labels for checks saved under earlier schedules. Same storage key and
 // week numbers, so a check still means the phase it was saved against.
@@ -548,6 +548,9 @@ const PREVIOUS_PLAN_CHECKS = [
   { week: 23, label: "Practice Exam 1 and Domain 1 · Nov 27–30" },
   { week: 24, label: "Practice Exam 2 and Domains 2/4 · Dec 1–3" },
   { week: 25, label: "Final prep and exam · Dec 4–5" },
+  { week: 27, label: "Cram Practice Exam 1 · Nov 30" },
+  { week: 28, label: "Miss review and Domains 1–2 · Dec 1–2" },
+  { week: 29, label: "Practice Exam 2 · Dec 3" },
 ];
 const STUDY_PLAN = [
   {
@@ -588,40 +591,51 @@ const STUDY_PLAN = [
     ],
   },
   {
-    week: 27,
+    week: 31,
     name: "Phase 4",
     start: "2026-11-30",
     end: "2026-11-30",
-    focus: "Cram — Practice Exam 1 (210 min)",
+    focus: "Rest / flex",
     objectiveIds: [],
-    review: "Flag the PBQs, finish the multiple choice, then come back to them. Write down the score and the misses.",
+    review: "A flex day. Practice Exam 1 is tomorrow.",
     days: [
-      { date: "2026-11-30", task: "Dion Practice Exam 1 on Udemy, Exam mode, timed (210 min). Flag PBQs and return at the end. Afterwards, note the score and list misses by domain and topic. No readings." },
+      { date: "2026-11-30", task: "Rest / flex. No Practice Exam 1 today." },
     ],
   },
   {
-    week: 28,
+    week: 32,
     name: "Phase 5",
     start: "2026-12-01",
+    end: "2026-12-01",
+    focus: "Practice Exam 1 (about 210 min)",
+    objectiveIds: [],
+    review: "Flag the PBQs, finish the multiple choice, then come back to them. A 10-minute jot of misses is enough. No daily questions today.",
+    days: [
+      { date: "2026-12-01", task: "Dion Practice Exam 1, timed, Exam mode (about 210 min). Flag the PBQs, do the multiple choice first, then return to the PBQs. Afterward, a 10-min jot of misses by domain and topic. No daily questions today." },
+    ],
+  },
+  {
+    week: 33,
+    name: "Phase 6",
+    start: "2026-12-02",
     end: "2026-12-02",
-    focus: "Miss review, Domain 1, then Domain 2 (120 min each)",
+    focus: "Exam 1 misses and the weaker of Domain 1 or 2 (about 150 min)",
     objectiveIds: ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "2.4", "2.5"],
     review: "Book pages are reference only for topics missed twice or more.",
     days: [
-      { date: "2026-12-01", task: "Review Exam 1 misses by topic (about 60 min). Domain 1 focus. PBQ practice: log analysis (firewall, web, auth logs). 20–30 questions plus flashcards (ports, acronyms). 120 min." },
-      { date: "2026-12-02", task: "Domain 2 focus. PBQ practice: scan output (Nmap, vulnerability scanner reports) and CVSS vector scoring. 20–30 questions plus 5–10 Domain 3/4 questions, flashcards (IR steps, acronyms). 120 min." },
+      { date: "2026-12-02", task: "Review Exam 1 misses (60 min), then the weaker of Domain 1 or 2. PBQ practice: log analysis for Domain 1, or scan output (Nmap, scanner reports) and CVSS scoring for Domain 2. 20–30 logged questions (a few Domain 3/4) plus 15 min of flashcards. About 150 min." },
     ],
   },
   {
-    week: 29,
-    name: "Phase 6",
+    week: 34,
+    name: "Phase 7",
     start: "2026-12-03",
     end: "2026-12-03",
-    focus: "Practice Exam 2 and a pass-mark check (240 min)",
+    focus: "Practice Exam 2 and a pass-mark check (about 240 min)",
     objectiveIds: [],
-    review: "If both practice scores are well under 750, reschedule tonight. Pearson needs at least 24 hours' notice.",
+    review: "If both scores are well under 750, reschedule before 12:30 PM PT Friday, December 4. Pearson needs 24 hours' notice.",
     days: [
-      { date: "2026-12-03", task: "Dion Practice Exam 2, Exam mode, timed. Flag PBQs. Then 30 min on misses in the weakest domain. 240 min." },
+      { date: "2026-12-03", task: "Dion Practice Exam 2, timed, then 30 min on the weakest domain. About 240 min. If both scores are well under 750, reschedule before 12:30 PM PT Friday, December 4." },
     ],
   },
   {
@@ -696,10 +710,10 @@ async function saveWatchedVideos(watched) {
 }
 
 // Still cysa-tracker-plan-v4. completedWeeks is a list of week numbers.
-// 1–25 belong to earlier schedules. The Nov 30 cram uses 26–30, so those
-// saved checks stay on the earlier card instead of marking this schedule
-// done. Question history and watched videos stay on their existing keys.
-// No Supabase rows are rewritten.
+// 1–30 belong to earlier schedules. The revised Dec 1 plan uses 31–34, so
+// those saved checks stay on the earlier card instead of marking this
+// schedule done. Question history and watched videos stay on their
+// existing keys. No Supabase rows are rewritten.
 const PLAN_STORAGE_KEY = "cysa-tracker-plan-v4";
 
 async function loadPlanProgress() {
@@ -1573,7 +1587,7 @@ Return ONLY valid JSON, no markdown:
             </div>
 
             <div style={{ fontSize: "8px", color: "#ff9ebb", marginTop: "-8px", marginBottom: "14px" }}>
-              A cram from Monday, November 30 through exam day {new Date(EXAM_DATE + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} — {EXAM_START_LABEL}, online, {EXAM_FORMAT_LABEL}. Check-in opens {EXAM_CHECKIN_LABEL} (America/Los_Angeles). Timed exams, then the misses, with a short day on Friday. CS0-003 retires Dec 22, 2026, so there is still room for a retake if you want one.
+              Revised Dec 1. Practice Exam 1 is Tuesday. Exam day {new Date(EXAM_DATE + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} — {EXAM_START_LABEL}, online, {EXAM_FORMAT_LABEL}. Check-in opens {EXAM_CHECKIN_LABEL} (America/Los_Angeles). Monday is a flex day, then the timed exams and the misses. CS0-003 retires Dec 22, 2026, so there is still room for a retake if you want one.
               {!isLoggedIn && " Sign in to save which phases you've completed."}
             </div>
 
