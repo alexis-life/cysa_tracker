@@ -102,13 +102,97 @@ const PLANS_ALONG_THE_WAY = [
   { title: "November 30 cram", range: "Nov 30 – Dec 5" },
 ];
 
-function SpeedrunDay({ label, text }) {
+// Udemy "CompTIA CySA+ (CS0-003) Practice Exams", full-length, practice mode.
+// Percents and question counts are the ones on the result screens.
+const PRACTICE_EXAMS = [
+  {
+    id: "pe1",
+    title: "Practice Exam 1",
+    detail: "Practice mode · attempt 2",
+    correct: 55,
+    total: 90,
+    pct: 61,
+    duration: "2h 6m",
+    when: "Fri, Dec 4, 4:57 PM",
+  },
+  {
+    id: "pe2",
+    title: "Practice Exam 2",
+    detail: "Practice mode · attempt 1",
+    correct: 54,
+    total: 90,
+    pct: 60,
+    duration: "1h 40m",
+    when: "Fri, Dec 4, 10:37 PM",
+  },
+];
+
+const PRACTICE_DOMAINS = [
+  {
+    name: "Security Operations",
+    color: palette.c6,
+    exams: [
+      { label: "Exam 1", pct: 47, questions: 30 },
+      { label: "Exam 2", pct: 57, questions: 30 },
+    ],
+  },
+  {
+    name: "Vulnerability Management",
+    color: palette.c8,
+    exams: [
+      { label: "Exam 1", pct: 61, questions: 28 },
+      { label: "Exam 2", pct: 44, questions: 27 },
+    ],
+  },
+  {
+    name: "Incident Response and Management",
+    color: palette.c5,
+    exams: [
+      { label: "Exam 1", pct: 61, questions: 18 },
+      { label: "Exam 2", pct: 67, questions: 18 },
+    ],
+  },
+  {
+    name: "Reporting and Communication",
+    color: palette.c4,
+    exams: [
+      { label: "Exam 1", pct: 93, questions: 14 },
+      { label: "Exam 2", pct: 87, questions: 15 },
+    ],
+  },
+];
+
+function PracticeExamCard({ exam }) {
   return (
-    <div style={{ padding: "8px 0", borderTop: `1px solid ${palette.c1}` }}>
-      <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>{label}</div>
-      <div style={{ fontSize: "12px", color: palette.c9, marginTop: "2px" }}>{text}</div>
+    <div style={{ flex: "1 1 200px", border: `1px solid ${palette.c2}`, borderRadius: "8px", padding: "12px", background: palette.white }}>
+      <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>{exam.title}</div>
+      <div style={{ fontSize: "28px", fontWeight: "700", color: palette.c9, lineHeight: "1.1", marginTop: "4px" }}>{exam.pct}%</div>
+      <div style={{ fontSize: "11px", color: palette.c9, marginTop: "2px" }}>{exam.correct}/{exam.total} correct</div>
+      <div style={{ fontSize: "10px", color: palette.c7, marginTop: "6px", lineHeight: "1.45" }}>
+        {exam.detail}<br />
+        {exam.duration} · {exam.when}
+      </div>
     </div>
   );
+}
+
+function DomainCompare() {
+  return PRACTICE_DOMAINS.map((domain) => (
+    <div key={domain.name} style={{ marginTop: "10px" }}>
+      <div style={{ fontSize: "10px", fontWeight: "700", color: domain.color, marginBottom: "4px" }}>{domain.name}</div>
+      {domain.exams.map((exam) => (
+        <div key={exam.label} style={{ marginBottom: "4px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", marginBottom: "2px" }}>
+            <span style={{ fontSize: "9px", color: palette.c7 }}>{exam.label}</span>
+            <span style={{ fontSize: "9px", fontWeight: "700", color: palette.c9 }}>{exam.pct}% · {exam.questions} q</span>
+          </div>
+          <div style={{ height: "5px", background: palette.c1, borderRadius: "3px", overflow: "hidden" }}>
+            <div style={{ height: "100%", width: `${exam.pct}%`, background: domain.color, borderRadius: "3px", opacity: exam.label === "Exam 2" ? 0.55 : 1 }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  ));
 }
 
 export function StudyRecap({ onOpenTab }) {
@@ -118,21 +202,40 @@ export function StudyRecap({ onOpenTab }) {
       <div style={c.card}>
         <div style={{ fontSize: "11px", letterSpacing: "0.14em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Speedrun 🍡</div>
         <div style={{ fontSize: "16px", fontWeight: "700", color: palette.c9, margin: "6px 0 8px", letterSpacing: "-0.01em", lineHeight: "1.35" }}>
-          Friday, and the morning of the exam.
+          About 60% Friday night. 794 on Saturday.
         </div>
         <div style={{ fontSize: "12px", color: palette.c9, lineHeight: "1.6" }}>
-          The studying was a speedrun. Friday, December 4, and Saturday morning, December 5: practice exams, and drilling the objective videos. Then the exam.
+          Two full-length practice exams on Friday, December 4, plus the objective videos that day and Saturday morning. Then the real exam.
         </div>
-        <div style={{ marginTop: "12px" }}>
-          <SpeedrunDay label="Friday, Dec 4" text="Practice exams and the objective videos." />
-          <SpeedrunDay label="Saturday, Dec 5, morning" text="Same again, then the exam." />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "14px" }}>
+          {PRACTICE_EXAMS.map((exam) => <PracticeExamCard key={exam.id} exam={exam} />)}
+          <div style={{ flex: "1 1 160px", border: `1px solid ${palette.success}`, borderRadius: "8px", padding: "12px", background: "rgba(63,143,95,0.05)" }}>
+            <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.successText, fontWeight: "700" }}>Real exam</div>
+            <div style={{ fontSize: "28px", fontWeight: "700", color: palette.c9, lineHeight: "1.1", marginTop: "4px" }}>{EXAM_RESULT.score}</div>
+            <div style={{ fontSize: "11px", color: palette.c9, marginTop: "2px" }}>Pass {EXAM_RESULT.passingScore}</div>
+            <div style={{ fontSize: "10px", color: palette.c7, marginTop: "6px", lineHeight: "1.45" }}>
+              Saturday, Dec 5<br />
+              Scale {EXAM_RESULT.scaleMin}–{EXAM_RESULT.scaleMax}
+            </div>
+          </div>
         </div>
-        <div style={{ fontSize: "10px", color: palette.c7, lineHeight: "1.5", marginTop: "12px" }}>
-          Practice-exam scores and a video count were not saved. The videos and notes are still here.
+        <div style={{ fontSize: "9px", color: palette.c7, lineHeight: "1.45", marginTop: "10px" }}>
+          CompTIA CySA+ (CS0-003) Practice Exams on Udemy. Percent correct is practice mode, not the 100–900 exam scale.
         </div>
-        <button type="button" onClick={() => onOpenTab("videos")} style={{ ...pillButton, marginTop: "12px" }}>
-          Objective videos
-        </button>
+
+        <div style={{ fontSize: "8px", letterSpacing: "0.1em", textTransform: "uppercase", color: palette.c6, fontWeight: "700", marginTop: "16px" }}>By domain</div>
+        <DomainCompare />
+
+        <div style={{ padding: "10px 0 0", marginTop: "8px", borderTop: `1px solid ${palette.c1}` }}>
+          <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Videos</div>
+          <div style={{ fontSize: "12px", color: palette.c9, marginTop: "2px", lineHeight: "1.5" }}>
+            Drilled the objective videos on Friday and Saturday morning. A count of those plays was not saved.
+          </div>
+          <button type="button" onClick={() => onOpenTab("videos")} style={{ ...pillButton, marginTop: "10px" }}>
+            Objective videos
+          </button>
+        </div>
+
         <details style={{ marginTop: "14px" }}>
           <summary style={{ cursor: "pointer", fontSize: "9px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>
             Plans I made along the way
