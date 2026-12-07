@@ -5,6 +5,7 @@ import { BOOK_NOTES_BY_ID, PLAN_READINGS } from "./bookContent";
 import ResourcesPage, { BookResourceLinks } from "./ResourcesPage";
 import examTips from "./examTips.json";
 import { ASSESSMENT_QUESTIONS } from "./assessmentQuestions";
+import { EXAM_RESULT, PassedHero, StudyRecap, formatLongDate } from "./PassedState";
 
 const OBJECTIVES = {
   "Security Operations": [
@@ -515,7 +516,7 @@ function isSameCalendarDay(now, iso) {
 // are replaced by ids 31–34. Saved checks 1–30 on cysa-tracker-plan-v4 keep
 // their old meaning. "Today" is a Pacific calendar date. EXAM_DATE stays
 // 2026-12-05.
-const EXAM_DATE = "2026-12-05"; // booked: Saturday Dec 5, 2026, 12:30 PM PT, online Pearson OnVUE, 210 minutes. Check-in opens 12:00 PM PT (America/Los_Angeles; PST).
+const EXAM_DATE = EXAM_RESULT.date; // booked: Saturday Dec 5, 2026, 12:30 PM PT, online Pearson OnVUE, 210 minutes. Check-in opens 12:00 PM PT (America/Los_Angeles; PST).
 const EXAM_CHECKIN_LABEL = "12:00 PM PT";
 const EXAM_START_LABEL = "12:30 PM PT";
 const EXAM_FORMAT_LABEL = "Pearson OnVUE · 210 minutes";
@@ -640,7 +641,7 @@ const STUDY_PLAN = [
   },
   {
     week: 30,
-    name: "Phase 7",
+    name: "Phase 8",
     start: "2026-12-04",
     end: "2026-12-05",
     focus: "Light day and exam",
@@ -1042,17 +1043,11 @@ export default function CySATracker() {
   }, [tab, highlightTarget]);
 
   const jumpToObjective = (objectiveId) => { setHighlightTarget(objectiveId); setTab("videos"); };
-  const jumpToDomain = (domain) => { setHighlightTarget(`domain:${domain}`); setTab("videos"); };
   const jumpToAssessment = () => {
     setQuestionSource("assessment");
     setFilterDomain("Any Domain");
     setFilterObjective("Any Objective");
     setCurrentQ(null); setSelected(null); setRevealed(false); setApiError(null);
-    setTab("practice");
-  };
-  const jumpToPractice = (domain) => {
-    setFilterDomain(domain); setFilterObjective("Any Objective");
-    setCurrentQ(null); setSelected(null); setRevealed(false);
     setTab("practice");
   };
 
@@ -1114,34 +1109,9 @@ export default function CySATracker() {
     .sort(([, a], [, b]) => a.correct / a.total - b.correct / b.total)[0]?.[0];
   const weakestObjectiveId = ALL_OBJECTIVES_FLAT.find((o) => o.label === weakestObjective)?.id;
 
-  const coverageGaps = ALL_OBJECTIVES_FLAT.filter((o) => {
-    const v = OBJECTIVE_VIDEO_STATS[o.id];
-    const videoThin = v?.gap || v?.thin;
-    const questionThin = (QUESTION_COUNTS_BY_OBJECTIVE[o.id] || 0) < QUESTION_THIN_THRESHOLD;
-    return videoThin && questionThin;
-  });
-
   const now = new Date();
-  const todayISO = pacificDateISO(now);
-  const daysUntilExam = daysBetweenISO(todayISO, EXAM_DATE);
-  let currentWeekIndex = STUDY_PLAN.findIndex((w) => todayISO >= w.start && todayISO <= w.end);
-  if (currentWeekIndex === -1 && todayISO > STUDY_PLAN[STUDY_PLAN.length - 1].end) currentWeekIndex = STUDY_PLAN.length;
-  const currentPlanWeek = STUDY_PLAN[currentWeekIndex];
-  const todayPlanDay = currentPlanWeek?.days?.find((d) => isSameCalendarDay(now, d.date)) || null;
-  const todayPlanTask = todayPlanDay?.task || null;
   const completedPlanCount = STUDY_PLAN.filter((w) => planCompletedWeeks.includes(w.week)).length;
   const savedPreviousChecks = PREVIOUS_PLAN_CHECKS.filter((p) => planCompletedWeeks.includes(p.week));
-
-  // Weighted by exam domain percentages (33/30/20/17, summing to 100) rather
-  // than a flat average, so an untouched heavy domain drags the score down
-  // instead of being invisible next to a well-practiced light one.
-  const examReadiness = totalAnswered > 0
-    ? Math.round(Object.entries(DOMAINS).reduce((sum, [d, meta]) => {
-        const s = domainStats[d];
-        const acc = s && s.total > 0 ? s.correct / s.total : 0;
-        return sum + acc * (parseInt(meta.weight, 10) || 0);
-      }, 0))
-    : null;
 
   const RETENTION_STALE_DAYS = 7;
   const domainLastPracticed = {};
@@ -1341,7 +1311,7 @@ Return ONLY valid JSON, no markdown:
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
             <p style={c.title}>CySA+ Study Tracker</p>
-            <p style={c.sub}>CS0-003 · All Exam Objectives</p>
+            <p style={c.sub}>CS0-003 · Passed {formatLongDate(EXAM_RESULT.date, false)}</p>
           </div>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <a href="https://claude.ai/public/artifacts/ccbb856b-df12-4de6-a100-f1accccef3c4" target="_blank" rel="noopener noreferrer"
@@ -1391,115 +1361,16 @@ Return ONLY valid JSON, no markdown:
         {/* ── DASHBOARD ── */}
         {tab === "dashboard" && (
           <>
+            <PassedHero onOpenTab={setTab} />
+            <StudyRecap onOpenTab={setTab} />
+
+            <div style={c.sec}>Logged practice</div>
+            <div style={{ fontSize: "10px", color: "#8a2846", lineHeight: "1.5", margin: "-2px 0 12px" }}>Answers saved in the tracker. Not the speedrun, and not the exam score.</div>
             <div style={c.statRow}>
               <div style={c.sBox("#b9375e")}><span style={c.sNum("#b9375e")}>{totalAnswered}</span><span style={c.sLbl}>Answered</span></div>
               <div style={c.sBox("#3F8F5F")}><span style={c.sNum("#3F8F5F")}>{totalCorrect}</span><span style={c.sLbl}>Correct</span></div>
               <div style={c.sBox(overallPct >= 70 ? "#3F8F5F" : "#b9375e")}><span style={c.sNum(overallPct >= 70 ? "#3F8F5F" : "#b9375e")}>{overallPct !== null ? `${overallPct}%` : "—"}</span><span style={c.sLbl}>Overall</span></div>
             </div>
-
-            {examReadiness !== null && (
-              <div style={{ ...c.card, textAlign: "center" }}>
-                <div style={c.sec}>🎯 Weighted Exam Readiness</div>
-                <div style={{ fontSize: "36px", fontWeight: "800", lineHeight: "1", fontFamily: "'Poppins', sans-serif", color: examReadiness >= 70 ? "#3F8F5F" : examReadiness >= 40 ? "#e05780" : "#b9375e" }}>
-                  {examReadiness}%
-                </div>
-                <div style={{ fontSize: "8px", color: "#8a2846", margin: "4px 0 12px" }}>Weighted by exam domain % (33/30/20/17) — not a flat average, so an untouched heavy domain drags this down</div>
-                <div style={{ textAlign: "left" }}>
-                  {Object.entries(DOMAINS).map(([d, meta]) => {
-                    const s = domainStats[d];
-                    const acc = s && s.total > 0 ? Math.round((s.correct / s.total) * 100) : null;
-                    return (
-                      <div key={d} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", borderBottom: "1px solid #ffe0e9" }}>
-                        <span style={{ fontSize: "9.5px", color: "#522e38" }}>{d} <span style={{ color: "#8a2846" }}>({meta.weight})</span></span>
-                        <span style={{ fontSize: "9px", fontWeight: "700", color: acc === null ? "#ff9ebb" : acc >= 70 ? "#3F8F5F" : acc >= 40 ? "#e05780" : "#b9375e" }}>
-                          {acc === null ? "not started" : `${acc}%`}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {(currentPlanWeek || weakestDomain || weakestObjective || stalestDomain) && (
-              <div style={{ ...c.card, borderColor: "#ff9ebb", background: "#ffe0e9", marginBottom: "14px" }}>
-                <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "8px", fontWeight: "700" }}>📋 Today's Focus</div>
-
-                {currentPlanWeek && (
-                  <div style={{ marginBottom: "10px" }}>
-                    <div style={{ fontSize: "9px", color: "#8a2846", marginBottom: "2px" }}>This phase ({currentPlanWeek.name || `Phase ${currentPlanWeek.week}`})</div>
-                    <div style={{ fontSize: "11px", color: "#522e38", fontWeight: "600", marginBottom: todayPlanTask || currentPlanWeek.objectiveIds.length ? "6px" : "0" }}>{currentPlanWeek.focus}</div>
-                    {todayPlanTask && <div style={{ fontSize: "10px", color: "#522e38", marginBottom: currentPlanWeek.objectiveIds.length ? "6px" : "0", lineHeight: "1.45" }}>Today: {todayPlanTask}</div>}
-                    {todayPlanDay && <PlanDayReadings date={todayPlanDay.date} />}
-                    {currentPlanWeek.objectiveIds.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                        {currentPlanWeek.objectiveIds.map((id) => (
-                          <button key={id} onClick={() => jumpToObjective(id)} style={{ fontSize: "9px", padding: "3px 9px", borderRadius: "20px", background: "#fff", border: "1px solid #ffc2d4", color: "#8a2846", cursor: "pointer", fontFamily: "'Poppins', sans-serif", fontWeight: "600" }}>
-                            {id}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {weakestDomain && (
-                  <div style={{ marginBottom: "10px", paddingTop: currentPlanWeek ? "10px" : "0", borderTop: currentPlanWeek ? "1px solid rgba(185,55,94,0.15)" : "none", display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-                    <div>
-                      <div style={{ fontSize: "9px", color: "#8a2846", marginBottom: "2px" }}>Weakest domain</div>
-                      <div style={{ fontSize: "12px", color: "#522e38", fontWeight: "600" }}>{weakestDomain}</div>
-                      <div style={{ fontSize: "9px", color: "#8a2846" }}>{domainStats[weakestDomain].correct}/{domainStats[weakestDomain].total} correct</div>
-                    </div>
-                    <button onClick={() => jumpToDomain(weakestDomain)} style={{ fontSize: "8px", letterSpacing: "0.06em", textTransform: "uppercase", color: "#b9375e", background: "#fff", border: "1px solid #ffc2d4", borderRadius: "20px", padding: "5px 10px", cursor: "pointer", fontFamily: "'Poppins', sans-serif", fontWeight: "700", whiteSpace: "nowrap" }}>
-                      ▶ Watch videos
-                    </button>
-                  </div>
-                )}
-
-                {weakestObjective && weakestObjectiveId && (
-                  <div style={{ marginBottom: "10px", paddingTop: (currentPlanWeek || weakestDomain) ? "10px" : "0", borderTop: (currentPlanWeek || weakestDomain) ? "1px solid rgba(185,55,94,0.15)" : "none", display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-                    <div>
-                      <div style={{ fontSize: "9px", color: "#8a2846", marginBottom: "2px" }}>Weakest objective</div>
-                      <div style={{ fontSize: "11px", color: "#522e38", fontWeight: "600" }}>{weakestObjective}</div>
-                      <div style={{ fontSize: "9px", color: "#8a2846" }}>{objectiveStats[weakestObjective].correct}/{objectiveStats[weakestObjective].total} correct</div>
-                    </div>
-                    <button onClick={() => jumpToObjective(weakestObjectiveId)} style={{ fontSize: "8px", letterSpacing: "0.06em", textTransform: "uppercase", color: "#b9375e", background: "#fff", border: "1px solid #ffc2d4", borderRadius: "20px", padding: "5px 10px", cursor: "pointer", fontFamily: "'Poppins', sans-serif", fontWeight: "700", whiteSpace: "nowrap" }}>
-                      ▶ Watch videos
-                    </button>
-                  </div>
-                )}
-
-                {stalestDomain && (
-                  <div style={{ paddingTop: (currentPlanWeek || weakestDomain || weakestObjective) ? "10px" : "0", borderTop: (currentPlanWeek || weakestDomain || weakestObjective) ? "1px solid rgba(185,55,94,0.15)" : "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div style={{ fontSize: "9.5px", color: "#9a6a1a" }}>⏰ {stalestDomain.daysSince} days since you last practiced <strong>{stalestDomain.domain}</strong> — retention risk</div>
-                    <button onClick={() => jumpToPractice(stalestDomain.domain)} style={{ fontSize: "8px", letterSpacing: "0.06em", textTransform: "uppercase", color: "#9a6a1a", background: "#fff", border: "1px solid rgba(154,106,26,0.35)", borderRadius: "20px", padding: "5px 10px", cursor: "pointer", fontFamily: "'Poppins', sans-serif", fontWeight: "700", whiteSpace: "nowrap" }}>
-                      ▶ Practice now
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {coverageGaps.length > 0 && (
-              <div style={{ ...c.card, marginBottom: "14px" }}>
-                <div style={{ fontSize: "8px", color: "#9a6a1a", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "8px", fontWeight: "700" }}>⚠ Coverage Gaps</div>
-                <div style={{ fontSize: "9px", color: "#8a2846", marginBottom: "8px" }}>
-                  Thin on both video and practice questions — these genuinely need outside material (an objective thin on just one source isn't listed here, since the other one covers it):
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  {coverageGaps.map((o) => (
-                    <button key={o.id} onClick={() => jumpToObjective(o.id)} style={{
-                      fontSize: "9px", padding: "4px 10px", borderRadius: "20px", cursor: "pointer", fontFamily: "'Poppins', sans-serif", fontWeight: "700",
-                      background: OBJECTIVE_VIDEO_STATS[o.id].gap ? "rgba(194,68,68,0.08)" : "rgba(154,106,26,0.08)",
-                      border: `1px solid ${OBJECTIVE_VIDEO_STATS[o.id].gap ? "rgba(194,68,68,0.3)" : "rgba(154,106,26,0.3)"}`,
-                      color: OBJECTIVE_VIDEO_STATS[o.id].gap ? "#A23333" : "#9a6a1a",
-                    }}>
-                      {o.id}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <div style={c.card}>
               <div style={c.togRow}>
@@ -1524,7 +1395,8 @@ Return ONLY valid JSON, no markdown:
 
             {/* Objectives checklist */}
             <div style={c.card}>
-              <div style={c.sec}>Exam Objective Coverage</div>
+              <div style={c.sec}>Logged by objective</div>
+              <div style={{ fontSize: "9px", color: "#8a2846", margin: "-4px 0 10px" }}>A dash means no answer is logged for that objective.</div>
               {Object.entries(OBJECTIVES).map(([domain, objs]) => (
                 <div key={domain} style={{ marginBottom: "14px" }}>
                   <div style={{ fontSize: "10px", color: DOMAINS[domain]?.color, letterSpacing: "0.06em", fontWeight: "700", marginBottom: "6px" }}>
@@ -1549,7 +1421,7 @@ Return ONLY valid JSON, no markdown:
             {isLoggedIn && totalAnswered > 0 && (
               <button onClick={clearHistory} style={{ ...c.btn("rgba(255,68,102,0.5)"), background: "transparent" }}>Clear All History</button>
             )}
-            {totalAnswered === 0 && <div style={{ textAlign: "center", color: "#ff9ebb", fontSize: "10px", padding: "16px 0" }}>No data yet — head to Practice</div>}
+            {totalAnswered === 0 && <div style={{ textAlign: "center", color: "#ff9ebb", fontSize: "10px", padding: "16px 0" }}>No answers are logged in the tracker.</div>}
 
             {/* Export / Import */}
             <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
@@ -1581,25 +1453,25 @@ Return ONLY valid JSON, no markdown:
         {tab === "plan" && (
           <>
             <div style={c.statRow}>
-              <div style={c.sBox(daysUntilExam <= 14 ? "#C24444" : "#b9375e")}><span style={c.sNum()}>{daysUntilExam}</span><span style={c.sLbl}>Days To Exam</span></div>
-              <div style={c.sBox("#8a2846")}><span style={c.sNum()}>{Math.min(currentWeekIndex + 1, STUDY_PLAN.length)}/{STUDY_PLAN.length}</span><span style={c.sLbl}>Current Phase</span></div>
-              <div style={c.sBox("#3F8F5F")}><span style={c.sNum()}>{completedPlanCount}/{STUDY_PLAN.length}</span><span style={c.sLbl}>Phases Done</span></div>
+              <div style={c.sBox("#3F8F5F")}><span style={c.sNum()}>{EXAM_RESULT.score}</span><span style={c.sLbl}>Score</span></div>
+              <div style={c.sBox("#b9375e")}><span style={c.sNum()}>{EXAM_RESULT.passingScore}</span><span style={c.sLbl}>Passing</span></div>
+              <div style={c.sBox("#8a2846")}><span style={c.sNum()}>2029</span><span style={c.sLbl}>CE through</span></div>
             </div>
 
             <div style={{ fontSize: "8px", color: "#ff9ebb", marginTop: "-8px", marginBottom: "14px" }}>
-              Revised Dec 1. Practice Exam 1 is Tuesday. Exam day {new Date(EXAM_DATE + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} — {EXAM_START_LABEL}, online, {EXAM_FORMAT_LABEL}. Check-in opens {EXAM_CHECKIN_LABEL} (America/Los_Angeles). Monday is a flex day, then the timed exams and the misses. CS0-003 retires Dec 22, 2026, so there is still room for a retake if you want one.
-              {!isLoggedIn && " Sign in to save which phases you've completed."}
+              Passed {formatLongDate(EXAM_RESULT.date)} with a {EXAM_RESULT.score}. CySA+ CE is valid until {formatLongDate(EXAM_RESULT.certExpires, false)}. Security+ CE is renewed through that date, and this pass earned a {EXAM_RESULT.stackable}. This schedule is a reference now, including the December 1 move of Practice Exam 1. Phase checks are only the ones saved here.{completedPlanCount > 0 ? ` ${completedPlanCount} of ${STUDY_PLAN.length} current phases have a saved check.` : ""}
+              {!isLoggedIn && " Sign in to save a phase check."}
             </div>
 
-            <div style={{ ...c.card, opacity: 0.85 }}>
-              <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>Earlier — behind this restart</div>
-              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5", marginBottom: "6px" }}>These dates stay listed here. The cram below starts November 30.</div>
+            <div style={c.card}>
+              <div style={{ fontSize: "8px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>Earlier schedules</div>
+              <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5", marginBottom: "6px" }}>Dates kept from the plans before the November 30 cram.</div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", padding: "3px 0" }}>
                 <span style={{ fontSize: "10px", color: "#522e38" }}><strong style={{ color: "#b9375e" }}>Oct 23–28</strong> · Domain 1 (1.1–1.5), then the Domain 1 quiz</span>
                 <label style={{ display: "flex", alignItems: "center", gap: "5px", cursor: isLoggedIn ? "pointer" : "default", flexShrink: 0 }}>
                   <input type="checkbox" checked={planCompletedWeeks.includes(1)} disabled={!isLoggedIn} onChange={() => togglePlanWeek(1)} title={!isLoggedIn ? "Sign in to track progress" : "Saved Domain 1 check from the October 23 plan"}
                     style={{ accentColor: "#3F8F5F", cursor: isLoggedIn ? "pointer" : "default" }} />
-                  <span style={{ fontSize: "8px", color: "#8a2846", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: "700" }}>Done</span>
+                  <span style={{ fontSize: "8px", color: "#8a2846", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: "700" }}>Saved</span>
                 </label>
               </div>
               <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}><strong style={{ color: "#b9375e" }}>Oct 29–31</strong> · 2.1, 2.2, 2.3</div>
@@ -1637,35 +1509,29 @@ Return ONLY valid JSON, no markdown:
               <div style={{ fontSize: "10px", color: "#522e38", lineHeight: "1.5" }}>{PLAN_PBQ_TIP}</div>
             </div>
 
-            {STUDY_PLAN.map((w, i) => {
+            {STUDY_PLAN.map((w) => {
               const isComplete = planCompletedWeeks.includes(w.week);
-              const isCurrent = i === currentWeekIndex;
-              const isPast = i < currentWeekIndex;
               return (
                 <div key={w.week} style={{
                   ...c.card,
-                  border: `1px solid ${isComplete ? "#3F8F5F" : isCurrent ? "#b9375e" : "#ffc2d4"}`,
-                  background: isComplete ? "rgba(63,143,95,0.05)" : isCurrent ? "#fff7fa" : "#fff",
-                  opacity: isPast && !isComplete ? 0.7 : 1,
+                  border: `1px solid ${isComplete ? "#3F8F5F" : "#ffc2d4"}`,
+                  background: isComplete ? "rgba(63,143,95,0.05)" : "#fff",
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                     <div style={{ fontSize: "10px", color: "#b9375e", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: "700" }}>
                       {w.name || `Phase ${w.week}`} · {formatWeekRange(w.start, w.end)}
-                      {isCurrent && <span style={{ marginLeft: "8px", fontSize: "8px", background: "#b9375e", color: "#fff", padding: "2px 8px", borderRadius: "20px" }}>CURRENT</span>}
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "5px", cursor: isLoggedIn ? "pointer" : "default" }}>
                       <input type="checkbox" checked={isComplete} disabled={!isLoggedIn} onChange={() => togglePlanWeek(w.week)} title={!isLoggedIn ? "Sign in to track progress" : undefined}
                         style={{ accentColor: "#3F8F5F", cursor: isLoggedIn ? "pointer" : "default" }} />
-                      <span style={{ fontSize: "8px", color: "#8a2846", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: "700" }}>Done</span>
+                      <span style={{ fontSize: "8px", color: "#8a2846", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: "700" }}>Saved</span>
                     </label>
                   </div>
                   <div style={{ fontSize: "11px", color: "#522e38", marginBottom: "6px", lineHeight: "1.5" }}>{w.focus}</div>
                   {w.days?.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "2px", marginBottom: "8px" }}>
-                      {w.days.map((d) => {
-                        const isToday = isSameCalendarDay(now, d.date);
-                        return (
-                          <div key={d.date} style={{ padding: "3px 6px", borderRadius: "6px", background: isToday ? "#ffe0e9" : "transparent" }}>
+                      {w.days.map((d) => (
+                          <div key={d.date} style={{ padding: "3px 6px", borderRadius: "6px" }}>
                             <div style={{ display: "flex", gap: "8px", alignItems: "baseline", fontSize: "10px", lineHeight: "1.45" }}>
                               <span style={{ color: "#b9375e", fontWeight: "700", minWidth: "88px", flexShrink: 0 }}>{formatPlanDay(d.date)}</span>
                               <span style={{ color: "#522e38", flex: 1 }}>{d.task}</span>
@@ -1674,12 +1540,10 @@ Return ONLY valid JSON, no markdown:
                                   Open questions
                                 </button>
                               )}
-                              {isToday && <span style={{ fontSize: "8px", background: "#b9375e", color: "#fff", padding: "1px 6px", borderRadius: "20px", fontWeight: "700", letterSpacing: "0.06em" }}>TODAY</span>}
                             </div>
                             <PlanDayReadings date={d.date} indent />
                           </div>
-                        );
-                      })}
+                      ))}
                     </div>
                   )}
                   <div style={{ fontSize: "9px", color: "#8a2846", marginBottom: w.objectiveIds.length ? "8px" : "0", lineHeight: "1.5" }}>
@@ -1698,12 +1562,14 @@ Return ONLY valid JSON, no markdown:
               );
             })}
 
-            <div style={{ ...c.card, textAlign: "center", borderColor: "#b9375e", background: "#fff7fa" }}>
-              <div style={{ fontSize: "10px", color: "#b9375e", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>🎯 Exam Day</div>
-              <div style={{ fontSize: "12px", color: "#522e38", fontWeight: "600" }}>{new Date(EXAM_DATE + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</div>
-              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "4px" }}>{EXAM_START_LABEL} · {EXAM_FORMAT_LABEL}</div>
-              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "2px" }}>Online · check-in opens {EXAM_CHECKIN_LABEL}</div>
-              <div style={{ fontSize: "8px", color: "#ff9ebb", marginTop: "2px" }}>America/Los_Angeles</div>
+            <div style={{ ...c.card, textAlign: "center", borderColor: "#3F8F5F", background: "rgba(63,143,95,0.05)" }}>
+              <div style={{ fontSize: "10px", color: "#3F8F5F", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: "700", marginBottom: "4px" }}>Passed 🍮</div>
+              <div style={{ fontSize: "12px", color: "#522e38", fontWeight: "600" }}>{formatLongDate(EXAM_RESULT.date)}</div>
+              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "4px" }}>Score {EXAM_RESULT.score} · passing score {EXAM_RESULT.passingScore} · scale {EXAM_RESULT.scaleMin}–{EXAM_RESULT.scaleMax}</div>
+              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "2px" }}>{EXAM_START_LABEL} · {EXAM_FORMAT_LABEL}</div>
+              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "2px" }}>CySA+ CE valid until {formatLongDate(EXAM_RESULT.certExpires, false)}</div>
+              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "2px" }}>Security+ CE renewed through {formatLongDate(EXAM_RESULT.securityPlusRenewedUntil, false)}</div>
+              <div style={{ fontSize: "10px", color: "#8a2846", marginTop: "2px" }}>{EXAM_RESULT.stackable} earned 🍬🍡</div>
             </div>
           </>
         )}
