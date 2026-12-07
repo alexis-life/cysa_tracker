@@ -16,6 +16,16 @@ export const EXAM_RESULT = {
   stackable: "CompTIA Stackable Certification",
 };
 
+// Facts from exam day. Add short general impressions to `notes`
+// (pacing, how the PBQs felt, what to remember next time).
+// Never add question stems, choices, exhibits, or anything else
+// covered by the CompTIA NDA.
+export const EXAM_DAY = {
+  questions: 62,
+  pbqs: "about 6–7",
+  notes: [],
+};
+
 export function formatLongDate(iso, withWeekday = true) {
   const options = withWeekday
     ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
@@ -274,6 +284,7 @@ export function StudyRecap({ onOpenTab }) {
             <div style={{ fontSize: "11px", color: palette.c9, marginTop: "2px" }}>Pass {EXAM_RESULT.passingScore}</div>
             <div style={{ fontSize: "10px", color: palette.c7, marginTop: "6px", lineHeight: "1.45" }}>
               Saturday, Dec 5<br />
+              {EXAM_DAY.questions} questions · {EXAM_DAY.pbqs} PBQs<br />
               Scale {EXAM_RESULT.scaleMin}–{EXAM_RESULT.scaleMax}
             </div>
           </div>
@@ -281,6 +292,16 @@ export function StudyRecap({ onOpenTab }) {
         <div style={{ fontSize: "9px", color: palette.c7, lineHeight: "1.45", marginTop: "10px" }}>
           CompTIA CySA+ (CS0-003) Practice Exams on Udemy. Percent correct is practice mode, not the 100–900 exam scale.
         </div>
+        {EXAM_DAY.notes.length > 0 && (
+          <div style={{ marginTop: "12px" }}>
+            <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Exam day notes</div>
+            <ul style={{ margin: "6px 0 0", paddingLeft: "16px" }}>
+              {EXAM_DAY.notes.map((note) => (
+                <li key={note} style={{ fontSize: "12px", color: palette.c9, lineHeight: "1.5", marginBottom: "4px" }}>{note}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div style={{ fontSize: "8px", letterSpacing: "0.1em", textTransform: "uppercase", color: palette.c6, fontWeight: "700", marginTop: "16px" }}>By domain</div>
         <DomainCompare />
