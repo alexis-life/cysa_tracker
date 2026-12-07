@@ -5,8 +5,7 @@ import { BOOK_NOTES_BY_ID, PLAN_READINGS } from "./bookContent";
 import ResourcesPage, { BookResourceLinks } from "./ResourcesPage";
 import examTips from "./examTips.json";
 import { ASSESSMENT_QUESTIONS } from "./assessmentQuestions";
-import resources from "./data/resources.json";
-import { EXAM_RESULT, PassedHero, StudyRecap, buildStudyRecap, formatLongDate } from "./PassedState";
+import { EXAM_RESULT, PassedHero, StudyRecap, formatLongDate } from "./PassedState";
 
 const OBJECTIVES = {
   "Security Operations": [
@@ -1113,24 +1112,6 @@ export default function CySATracker() {
   const now = new Date();
   const completedPlanCount = STUDY_PLAN.filter((w) => planCompletedWeeks.includes(w.week)).length;
   const savedPreviousChecks = PREVIOUS_PLAN_CHECKS.filter((p) => planCompletedWeeks.includes(p.week));
-  const studyRecap = buildStudyRecap({
-    history,
-    planCompletedWeeks,
-    watchedVideos,
-    studyPlan: STUDY_PLAN,
-    previousChecks: PREVIOUS_PLAN_CHECKS,
-    planReadings: PLAN_READINGS,
-    readingLine,
-    formatPlanDay,
-    pacificDateISO,
-    videos: VIDEOS,
-    objectives: ALL_OBJECTIVES_FLAT,
-    questionCount: SEED_QUESTIONS.length,
-    baselineCount: SEED_QUESTIONS.filter((q) => String(q.id || "").startsWith("sybex-at-q")).length,
-    bookNoteCount: Object.keys(BOOK_NOTES_BY_ID).length,
-    examTipCount: examTips.length,
-    resourceCount: resources.length,
-  });
 
   const RETENTION_STALE_DAYS = 7;
   const domainLastPracticed = {};
@@ -1381,10 +1362,10 @@ Return ONLY valid JSON, no markdown:
         {tab === "dashboard" && (
           <>
             <PassedHero onOpenTab={setTab} />
-            <StudyRecap model={studyRecap} onOpenObjective={jumpToObjective} />
+            <StudyRecap onOpenTab={setTab} />
 
             <div style={c.sec}>Logged practice</div>
-            <div style={{ fontSize: "10px", color: "#8a2846", lineHeight: "1.5", margin: "-2px 0 12px" }}>Counts from answers saved in the tracker. This is separate from the exam score.</div>
+            <div style={{ fontSize: "10px", color: "#8a2846", lineHeight: "1.5", margin: "-2px 0 12px" }}>Answers saved in the tracker. Not the speedrun, and not the exam score.</div>
             <div style={c.statRow}>
               <div style={c.sBox("#b9375e")}><span style={c.sNum("#b9375e")}>{totalAnswered}</span><span style={c.sLbl}>Answered</span></div>
               <div style={c.sBox("#3F8F5F")}><span style={c.sNum("#3F8F5F")}>{totalCorrect}</span><span style={c.sLbl}>Correct</span></div>
@@ -1539,7 +1520,6 @@ Return ONLY valid JSON, no markdown:
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                     <div style={{ fontSize: "10px", color: "#b9375e", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: "700" }}>
                       {w.name || `Phase ${w.week}`} · {formatWeekRange(w.start, w.end)}
-                      <span style={{ marginLeft: "8px", fontSize: "8px", background: "#3F8F5F", color: "#fff", padding: "2px 8px", borderRadius: "20px" }}>Finished</span>
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "5px", cursor: isLoggedIn ? "pointer" : "default" }}>
                       <input type="checkbox" checked={isComplete} disabled={!isLoggedIn} onChange={() => togglePlanWeek(w.week)} title={!isLoggedIn ? "Sign in to track progress" : undefined}
