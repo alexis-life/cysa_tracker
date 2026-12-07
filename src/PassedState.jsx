@@ -123,7 +123,7 @@ const PRACTICE_EXAMS = [
     total: 90,
     pct: 60,
     duration: "1h 40m",
-    when: "Fri, Dec 4, 10:37 PM",
+    when: "First 30 Fri night, the rest Sat morning",
   },
 ];
 
@@ -161,6 +161,52 @@ const PRACTICE_DOMAINS = [
     ],
   },
 ];
+
+// Cram playlist from YouTube history. Durations are the listed video lengths.
+const CRAM_VIDEOS = [
+  { channel: "Sheikhs NetCloudCybersec Lab", title: "CompTIA CySA+ CS0-003 Full Course FREE, Quick Exam Bootcamp [40 Minutes]", duration: "39:37", url: "https://www.youtube.com/watch?v=kYOvbLqu0c0" },
+  { channel: "Cyber James", title: "CompTIA CySA+ 30 Questions Practice Exam - Part 2", duration: "1:02:03", url: "https://www.youtube.com/watch?v=dle9SnA5D_U" },
+  { channel: "Donkey Dennis", title: "Can You Answer These 5 CySA+ Exam Style Questions?", duration: "7:17", url: "https://www.youtube.com/watch?v=a9CZ8YCtijw" },
+  { channel: "Computer Networks Decoded", title: "CySA+ Exam Practice Questions - 2026", duration: "1:13:27", url: "https://www.youtube.com/watch?v=e68dVTppuT8" },
+  { channel: "Cyber James", title: "CompTIA CySA+ Practice Exam Part 2", duration: "42:36", url: "https://www.youtube.com/watch?v=3-DZa1eVbdA" },
+  { channel: "Cyber James", title: "CompTIA CySA+ Practice Exam Part 1", duration: "45:23", url: "https://www.youtube.com/watch?v=xT6afzxvkJ0" },
+  { channel: "Cyberkraft", title: "Performing Vulnerability Management - PBQ 8", duration: "23:02", url: "https://www.youtube.com/watch?v=4fcBcoUcfg8" },
+  { channel: "Cyberkraft", title: "Risk Mitigation and Security Control Frameworks - PBQ 7", duration: "15:20", url: "https://www.youtube.com/watch?v=1d_qR5tMqzQ" },
+  { channel: "Cyberkraft", title: "Analyzing Endpoint Security Monitoring Tools - Lab 4", duration: "55:06", url: "https://www.youtube.com/watch?v=GpdWtrhRLzk" },
+  { channel: "Cyberkraft", title: "Using Wireshark to Analyze Packets - Lab 2", duration: "1:10:20", url: "https://www.youtube.com/watch?v=zSvfa5HSqAk" },
+  { channel: "Cyberkraft", title: "Threat Data and Intelligence and Cyber Kill Chain - PBQ", duration: "16:56", url: "https://www.youtube.com/watch?v=0NMffWaxlmA" },
+  { channel: "MLA Tech", title: "PBQ 1 Vulnerability Remediation Order", duration: "18:09", url: "https://www.youtube.com/watch?v=cOeNf3i2vXA" },
+  { channel: "MLA Tech", title: "MCQ 1-5 CVSS, CVE, Malware, Firewall, SIEM", duration: "11:39", url: "https://www.youtube.com/watch?v=YjKVWHU7el4" },
+  { channel: "MLA Tech", title: "PBQ 2 Attack Defense Mitigation", duration: "16:11", url: "https://www.youtube.com/watch?v=pB1vydTTlOQ" },
+  { channel: "MLA Tech", title: "MCQ 11-15 CVSS, AV, AC, Brute Force Attacks", duration: "9:07", url: "https://www.youtube.com/watch?v=VlZuyzf7taU" },
+  { channel: "MLA Tech", title: "PBQ 3 Firewall RDP Rule", duration: "6:24", url: "https://www.youtube.com/watch?v=l4z5ChS4lx4" },
+  { channel: "MLA Tech", title: "PBQ #4 Walkthrough Incident Response Guide", duration: "16:18", url: "https://www.youtube.com/watch?v=gOAGwePSQgI" },
+  { channel: "MLA Tech", title: "PBQ 5 Ransomware Defense", duration: "23:02", url: "https://www.youtube.com/watch?v=ESuta0w75xk" },
+];
+
+function durationToSeconds(duration) {
+  const parts = duration.split(":").map(Number);
+  return parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+}
+
+function formatWatchTime(seconds) {
+  const minutes = Math.round(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return `${hours}h ${remainder}m`;
+}
+
+const CRAM_VIDEO_GROUPS = CRAM_VIDEOS.reduce((groups, video) => {
+  let group = groups.find((item) => item.channel === video.channel);
+  if (!group) {
+    group = { channel: video.channel, videos: [] };
+    groups.push(group);
+  }
+  group.videos.push(video);
+  return groups;
+}, []);
+
+const CRAM_WATCH_SECONDS = CRAM_VIDEOS.reduce((sum, video) => sum + durationToSeconds(video.duration), 0);
 
 function PracticeExamCard({ exam }) {
   return (
@@ -205,7 +251,20 @@ export function StudyRecap({ onOpenTab }) {
           About 60% Friday night. 794 on Saturday.
         </div>
         <div style={{ fontSize: "12px", color: palette.c9, lineHeight: "1.6" }}>
-          Two full-length practice exams on Friday, December 4, plus the objective videos that day and Saturday morning. Then the real exam.
+          Friday was Practice Exam 1, the first 30 questions of Practice Exam 2, and videos. Saturday morning was the rest of that exam, more videos, then the real one.
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "12px" }}>
+          <div style={{ flex: "1 1 220px", padding: "8px 0", borderTop: `1px solid ${palette.c1}` }}>
+            <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Friday, Dec 4</div>
+            <div style={{ fontSize: "12px", color: palette.c9, marginTop: "2px", lineHeight: "1.5" }}>Practice Exam 1, the first 30 of Practice Exam 2, and videos.</div>
+          </div>
+          <div style={{ flex: "1 1 220px", padding: "8px 0", borderTop: `1px solid ${palette.c1}` }}>
+            <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Saturday morning</div>
+            <div style={{ fontSize: "12px", color: palette.c9, marginTop: "2px", lineHeight: "1.5" }}>The rest of Practice Exam 2, more videos, then 794.</div>
+          </div>
+        </div>
+        <div style={{ fontSize: "10px", color: palette.c7, lineHeight: "1.45", marginTop: "4px" }}>
+          The split is on Practice Exam 2. Easy to move if it was the other one.
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "14px" }}>
           {PRACTICE_EXAMS.map((exam) => <PracticeExamCard key={exam.id} exam={exam} />)}
@@ -226,14 +285,24 @@ export function StudyRecap({ onOpenTab }) {
         <div style={{ fontSize: "8px", letterSpacing: "0.1em", textTransform: "uppercase", color: palette.c6, fontWeight: "700", marginTop: "16px" }}>By domain</div>
         <DomainCompare />
 
-        <div style={{ padding: "10px 0 0", marginTop: "8px", borderTop: `1px solid ${palette.c1}` }}>
-          <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Videos</div>
-          <div style={{ fontSize: "12px", color: palette.c9, marginTop: "2px", lineHeight: "1.5" }}>
-            Drilled the objective videos on Friday and Saturday morning. A count of those plays was not saved.
+        <div style={{ padding: "12px 0 0", marginTop: "8px", borderTop: `1px solid ${palette.c1}` }}>
+          <div style={{ fontSize: "8px", letterSpacing: "0.08em", textTransform: "uppercase", color: palette.c6, fontWeight: "700" }}>Videos I drilled 🍬</div>
+          <div style={{ fontSize: "12px", color: palette.c9, marginTop: "4px", lineHeight: "1.5" }}>
+            About {formatWatchTime(CRAM_WATCH_SECONDS)} across {CRAM_VIDEOS.length} videos, Friday and Saturday morning. Approximate, since some were only partly watched.
           </div>
-          <button type="button" onClick={() => onOpenTab("videos")} style={{ ...pillButton, marginTop: "10px" }}>
-            Objective videos
-          </button>
+          {CRAM_VIDEO_GROUPS.map((group) => (
+            <div key={group.channel} style={{ marginTop: "12px" }}>
+              <div style={{ fontSize: "10px", fontWeight: "700", color: palette.c7 }}>{group.channel}</div>
+              {group.videos.map((video) => (
+                <div key={video.url} style={{ display: "flex", gap: "8px", alignItems: "baseline", padding: "4px 0", borderBottom: `1px solid ${palette.c1}` }}>
+                  <a href={video.url} target="_blank" rel="noopener noreferrer" style={{ flex: 1, fontSize: "11px", color: palette.c6, lineHeight: "1.4" }}>
+                    {video.title}
+                  </a>
+                  <span style={{ fontSize: "9px", color: palette.c7, whiteSpace: "nowrap" }}>{video.duration}</span>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
 
         <details style={{ marginTop: "14px" }}>
